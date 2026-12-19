@@ -846,7 +846,9 @@
             document.getElementById("rules-gate").style.display = "none";
             document.getElementById("login-screen").style.display = "grid";
         }
-        function isLeadership(user) { return user && ["زعيم", "نائب", "مشرف"].indexOf(user.rank) !== -1; }
+        function isLeadership(user) {
+            return Boolean(user && (user.discord_manager || ["زعيم", "نائب", "مشرف"].indexOf(user.rank) !== -1));
+        }
         function requireLeadership() {
             if (isLeadership(currentUser)) return true;
             alert("هذه الميزة متاحة للقيادة فقط."); return false;
@@ -1068,7 +1070,9 @@
             });
         }
         function showMessage(message) { window.alert(message); }
-        function isLeadership(user) { return user && ["زعيم", "نائب", "مشرف"].indexOf(user.rank) !== -1; }
+        function isLeadership(user) {
+            return Boolean(user && (user.discord_manager || ["زعيم", "نائب", "مشرف"].indexOf(user.rank) !== -1));
+        }
         function errorText(error) { return error && error.message ? error.message : "حدث خطأ غير متوقع."; }
         function formatDuration(seconds) {
             const total = Math.max(0, Math.floor(seconds));
@@ -1129,7 +1133,7 @@
             document.getElementById("self-avatar").innerHTML = memberAvatarMarkup(currentUser, "avatar-large");
             document.getElementById("profile-display-name").textContent = displayMemberName(currentUser);
             const rank = document.getElementById("profile-display-rank");
-            rank.textContent = currentUser.rank;
+            rank.textContent = currentUser.discord_manager ? "منجر" : currentUser.rank;
             rank.className = "badge " + (isLeadership(currentUser) ? "badge-admin" : "badge-member");
             document.getElementById("avatar-status").textContent = currentUser.avatar_path
                 ? "صورتك الشخصية محفوظة."
@@ -1190,7 +1194,7 @@
             }
 
             const result = await supabaseClient.from("profiles")
-                .select("id,username,nickname,avatar_path,rank,fivem_name,discord_name,points,total_minutes,strikes")
+                .select("id,username,nickname,avatar_path,discord_manager,rank,fivem_name,discord_name,points,total_minutes,strikes")
                 .eq("id", authUser.id).single();
             if (result.error) throw result.error;
             currentUser = result.data;
@@ -1212,7 +1216,7 @@
             document.getElementById("welcome-user").textContent = displayMemberName(currentUser);
             const leader = isLeadership(currentUser);
             const badge = document.getElementById("user-badge");
-            badge.textContent = currentUser.rank;
+            badge.textContent = currentUser.discord_manager ? "منجر" : currentUser.rank;
             badge.className = "badge " + (leader ? "badge-admin" : "badge-member");
             document.getElementById("admin-tab-button").hidden = !leader;
             document.getElementById("accounts-manager-link").hidden = !leader;
@@ -1249,7 +1253,7 @@
             refreshInProgress = true;
             try {
                 const results = await Promise.all([
-                    supabaseClient.from("profiles").select("id,username,nickname,avatar_path,rank,fivem_name,discord_name,discord_user_id,points,total_minutes,strikes").order("rank"),
+                    supabaseClient.from("profiles").select("id,username,nickname,avatar_path,discord_manager,rank,fivem_name,discord_name,discord_user_id,points,total_minutes,strikes").order("rank"),
                     supabaseClient.from("member_presence").select("id,is_online"),
                     supabaseClient.from("portal_settings").select("rules,restart_times,updated_at").eq("singleton", true).single(),
                     supabaseClient.from("announcements").select("id,author_id,body,created_at").order("created_at", { ascending: false }).limit(50),
@@ -1527,7 +1531,7 @@
             if (!currentUser || !hasAcceptedRules) return;
             const leader = isLeadership(currentUser);
             const badge = document.getElementById("user-badge");
-            badge.textContent = currentUser.rank;
+            badge.textContent = currentUser.discord_manager ? "منجر" : currentUser.rank;
             badge.className = "badge " + (leader ? "badge-admin" : "badge-member");
             document.getElementById("admin-tab-button").hidden = !leader;
             document.getElementById("accounts-manager-link").hidden = !leader;

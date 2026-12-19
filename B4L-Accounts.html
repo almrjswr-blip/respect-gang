@@ -134,7 +134,9 @@
             element.classList.toggle("error", Boolean(isError));
             element.hidden = false;
         }
-        function isLeader(rank) { return ["زعيم", "نائب", "مشرف"].includes(rank); }
+        function isLeader(profile) {
+            return Boolean(profile && (profile.discord_manager || ["زعيم", "نائب", "مشرف"].includes(profile.rank)));
+        }
         function showUnhandled(error) {
             console.error("Account manager operation failed:", error);
             setNotice("action-message", "تعذر إكمال العملية: " + (error && error.message ? error.message : "خطأ غير متوقع"), true);
@@ -174,11 +176,11 @@
             if (!accessResult.data || accessResult.data.authorized !== true) {
                 throw new Error("Discord membership and required role verification failed");
             }
-            const result = await client.from("profiles").select("id,username,nickname,rank").eq("id", authUser.id).single();
+            const result = await client.from("profiles").select("id,username,nickname,rank,discord_manager").eq("id", authUser.id).single();
             if (result.error) throw result.error;
-            if (!isLeader(result.data.rank)) throw new Error("Leadership permission required");
+            if (!isLeader(result.data)) throw new Error("Leadership permission required");
             adminProfile = result.data;
-            document.getElementById("admin-name").textContent = ((adminProfile.nickname || "").trim() || adminProfile.username) + " — " + adminProfile.rank;
+            document.getElementById("admin-name").textContent = ((adminProfile.nickname || "").trim() || adminProfile.username) + " — " + (adminProfile.discord_manager ? "منجر" : adminProfile.rank);
             document.getElementById("login-screen").hidden = true;
             document.getElementById("manager-screen").hidden = false;
             await loadMembers();
@@ -296,7 +298,7 @@
 
         async function initialize() {
             document.getElementById("setup-note").textContent = client
-                ? "سجّل الدخول بحساب زعيم أو نائب أو مشرف."
+                ? "سجّل عبر Discord في البوابة، أو بحساب من القيادة."
                 : "أكمل إعداد portal-config.js، ثم افتح الصفحة عبر HTTP أو HTTPS.";
             if (!client) return;
             const result = await client.auth.getSession();
