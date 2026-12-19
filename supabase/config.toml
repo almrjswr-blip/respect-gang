@@ -1,0 +1,13 @@
+project_id = "respect-gang-portal"
+
+[functions.create-member]
+verify_jwt = true
+
+[functions.bright-worker]
+verify_jwt = true
+
+[functions.reset-member-password]
+verify_jwt = true
+
+[functions.discord-access]
+verify_jwt = true

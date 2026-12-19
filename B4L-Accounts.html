@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة حسابات العصابة | Respect RP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --card: #131b24;
+            --input: #0e151d;
+            --line: #283544;
+            --accent: #60a5fa;
+            --gold: #fbbf24;
+            --danger: #ef4444;
+            --text: #e5edf5;
+            --muted: #9aa8b8;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #172435, var(--bg) 60%); color: var(--text); font-family: Cairo, sans-serif; }
+        button, input, select { font: inherit; }
+        .shell { width: min(1050px, calc(100% - 32px)); margin: 32px auto; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(96,165,250,.15); color: var(--accent); font-weight: 900; }
+        h1, h2, p { margin-top: 0; }
+        h1 { font-size: 24px; margin-bottom: 2px; }
+        h2 { font-size: 18px; margin-bottom: 16px; }
+        .muted { color: var(--muted); font-size: 13px; }
+        .card { padding: 22px; background: rgba(19,27,36,.96); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 45px rgba(0,0,0,.24); }
+        .login-card { max-width: 430px; margin: 12vh auto 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+        .field { margin-bottom: 14px; }
+        label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+        input, select { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--input); color: var(--text); outline: none; }
+        input:focus, select:focus { border-color: var(--accent); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 9px; background: var(--accent); color: #07111c; font-weight: 800; cursor: pointer; }
+        .btn:hover { filter: brightness(1.08); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-link { width: auto; min-height: 38px; background: transparent; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+        .btn:disabled { opacity: .6; cursor: wait; }
+        .badge { display: inline-flex; padding: 4px 10px; border: 1px solid var(--gold); border-radius: 20px; color: var(--gold); font-size: 12px; }
+        .notice { margin: 14px 0 0; padding: 11px 13px; border-radius: 9px; background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.45); font-size: 13px; }
+        .notice.error { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.55); color: #fecaca; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 13px; }
+        th { color: var(--muted); }
+        [hidden] { display: none !important; }
+        @media (max-width: 600px) {
+            .shell { width: min(100% - 20px, 1050px); margin: 18px auto; }
+            .topbar { align-items: flex-start; }
+            .topbar h1 { font-size: 19px; }
+            .card { padding: 17px; }
+            .btn-link { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+    <section id="login-screen" class="shell login-card card">
+        <div class="brand"><div class="brand-mark">RP</div><div><h1>إدارة حسابات العصابة</h1><p class="muted">دخول القيادة فقط — تُدار كلمات المرور بأمان عبر Supabase.</p></div></div>
+        <div class="field"><label for="login-user">اسم المستخدم</label><input id="login-user" autocomplete="username"></div>
+        <div class="field"><label for="login-password">كلمة المرور</label><input id="login-password" type="password" autocomplete="current-password"></div>
+        <button id="login-button" class="btn" onclick="login()">تسجيل الدخول</button>
+        <p id="login-message" class="notice" role="status" hidden></p>
+        <p id="setup-note" class="muted">تُستخدم إعدادات Supabase المشتركة مع بوابة B4L.</p>
+    </section>
+
+    <main id="manager-screen" class="shell" hidden>
+        <header class="topbar">
+            <div class="brand"><div class="brand-mark">RP</div><div><h1>إدارة حسابات العصابة</h1><span id="admin-name" class="badge"></span></div></div>
+            <div class="brand">
+                <a class="btn btn-link" href="B4L.HTML">العودة للبوابة</a>
+                <button class="btn btn-link" onclick="logout()">خروج</button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <section class="card">
+                <h2>إنشاء حساب عضو</h2>
+                <div class="field"><label for="new-username">اسم المستخدم (3-30 حرفاً إنجليزياً/أرقام)</label><input id="new-username" autocomplete="off"></div>
+                <div class="field"><label for="new-nickname">اللقب بالعربي (اختياري)</label><input id="new-nickname" maxlength="100" dir="auto" placeholder="مثال: أبو فلان"></div>
+                <div class="field"><label for="new-password">كلمة المرور (8 أحرف على الأقل)</label><input id="new-password" type="password" autocomplete="new-password"></div>
+                <div class="field"><label for="new-rank">الرتبة</label><select id="new-rank"><option>مستجد</option><option>عضو</option><option>مشرف</option><option>نائب</option><option>زعيم</option></select></div>
+                <div class="field"><label for="new-fivem">اسم FiveM</label><input id="new-fivem" maxlength="100"></div>
+                <div class="field"><label for="new-discord">اسم Discord</label><input id="new-discord" maxlength="100"></div>
+                <button id="create-button" class="btn" onclick="createMember()">إنشاء الحساب</button>
+            </section>
+
+            <section class="card">
+                <h2>تغيير كلمة مرور عضو</h2>
+                <div class="field"><label for="target-member">الحساب</label><select id="target-member"></select></div>
+                <div class="field"><label for="reset-password">كلمة المرور الجديدة</label><input id="reset-password" type="password" autocomplete="new-password"></div>
+                <div class="field"><label for="confirm-password">تأكيد كلمة المرور</label><input id="confirm-password" type="password" autocomplete="new-password"></div>
+                <div class="field"><label for="reset-reason">سبب التغيير (يحفظ في سجل التدقيق)</label><input id="reset-reason" maxlength="500"></div>
+                <button id="reset-button" class="btn btn-danger" onclick="resetPassword()">حفظ كلمة المرور الجديدة</button>
+                <p class="muted" style="margin-top:12px">لا تُعرض كلمات المرور القديمة ولا تُحفظ في هذه الصفحة. أبلغ العضو بكلمته الجديدة بطريقة آمنة.</p>
+            </section>
+        </div>
+
+        <section class="card" style="margin-top:18px">
+            <h2>قائمة الحسابات</h2>
+            <div class="table-wrap"><table><thead><tr><th>اسم المستخدم</th><th>اللقب</th><th>الرتبة</th><th>اسم FiveM</th><th>Discord</th></tr></thead><tbody id="members-body"></tbody></table></div>
+        </section>
+        <p id="action-message" class="notice" role="status" hidden></p>
+    </main>
+
+    <script src="portal-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        "use strict";
+        const config = window.RESPECT_PORTAL_CONFIG || {};
+        const projectUrl = config.supabaseUrl || "https://YOUR_PROJECT_ID.supabase.co";
+        const publicKey = config.anonKey || "YOUR_SUPABASE_ANON_KEY";
+        let client = null;
+        let adminProfile = null;
+        let members = [];
+        let discordAccessTimer = null;
+        if (window.supabase && !projectUrl.includes("YOUR_") && !publicKey.includes("YOUR_")) {
+            try { client = window.supabase.createClient(projectUrl, publicKey); }
+            catch (error) { console.error("Invalid Supabase settings", error); }
+        }
+
+        function authEmail(username) { return username.trim().toLowerCase() + "@members.example.com"; }
+        function escapeHtml(value) {
+            return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+            });
+        }
+        function setNotice(id, message, isError) {
+            const element = document.getElementById(id);
+            element.textContent = message;
+            element.classList.toggle("error", Boolean(isError));
+            element.hidden = false;
+        }
+        function isLeader(rank) { return ["زعيم", "نائب", "مشرف"].includes(rank); }
+        function showUnhandled(error) {
+            console.error("Account manager operation failed:", error);
+            setNotice("action-message", "تعذر إكمال العملية: " + (error && error.message ? error.message : "خطأ غير متوقع"), true);
+        }
+
+        async function login() {
+            const message = document.getElementById("login-message");
+            message.hidden = true;
+            if (!client) {
+                setNotice("login-message", "تحقق من إعداد portal-config.js واتصال مكتبة Supabase.", true);
+                return;
+            }
+            const username = document.getElementById("login-user").value.trim().toLowerCase();
+            const password = document.getElementById("login-password").value;
+            if (!/^[a-z0-9._-]{3,30}$/.test(username) || !password) {
+                setNotice("login-message", "أدخل اسم مستخدم صالحاً وكلمة المرور.", true);
+                return;
+            }
+            try {
+                const result = await client.auth.signInWithPassword({ email: authEmail(username), password: password });
+                if (result.error) throw result.error;
+                await loadAdmin(result.data.user);
+            } catch (error) {
+                try {
+                    const signOutResult = await client.auth.signOut();
+                    if (signOutResult.error) console.error("Could not clear the failed admin session", signOutResult.error);
+                } catch (signOutError) {
+                    console.error("Could not clear the failed admin session", signOutError);
+                }
+                setNotice("login-message", "تعذر تسجيل الدخول أو أن الحساب ليس من القيادة.", true);
+            }
+        }
+
+        async function loadAdmin(authUser) {
+            const accessResult = await client.functions.invoke("discord-access");
+            if (accessResult.error) throw accessResult.error;
+            if (!accessResult.data || accessResult.data.authorized !== true) {
+                throw new Error("Discord membership and required role verification failed");
+            }
+            const result = await client.from("profiles").select("id,username,nickname,rank").eq("id", authUser.id).single();
+            if (result.error) throw result.error;
+            if (!isLeader(result.data.rank)) throw new Error("Leadership permission required");
+            adminProfile = result.data;
+            document.getElementById("admin-name").textContent = ((adminProfile.nickname || "").trim() || adminProfile.username) + " — " + adminProfile.rank;
+            document.getElementById("login-screen").hidden = true;
+            document.getElementById("manager-screen").hidden = false;
+            await loadMembers();
+            if (discordAccessTimer) clearInterval(discordAccessTimer);
+            discordAccessTimer = setInterval(refreshDiscordAccess, 120000);
+        }
+
+        async function refreshDiscordAccess() {
+            try {
+                const result = await client.functions.invoke("discord-access");
+                if (result.error) throw result.error;
+                if (result.data && result.data.authorized === true) return;
+                if (discordAccessTimer) clearInterval(discordAccessTimer);
+                discordAccessTimer = null;
+                await logout();
+                setNotice("login-message", "لم تعد تملك رتبة Discord المطلوبة لدخول الإدارة.", true);
+            } catch (error) {
+                showUnhandled(error);
+            }
+        }
+
+        async function loadMembers() {
+            const result = await client.from("profiles")
+                .select("id,username,nickname,rank,fivem_name,discord_name")
+                .order("username");
+            if (result.error) throw result.error;
+            members = result.data || [];
+            document.getElementById("target-member").innerHTML = members.map(function (member) {
+                const memberName = (member.nickname || "").trim() || member.username;
+                return '<option value="' + escapeHtml(member.id) + '">' + escapeHtml(memberName) + " — " + escapeHtml(member.rank) + "</option>";
+            }).join("");
+            document.getElementById("members-body").innerHTML = members.map(function (member) {
+                return "<tr><td>" + escapeHtml(member.username) + "</td><td>" + escapeHtml(member.nickname || "—") + "</td><td>" +
+                    escapeHtml(member.rank) + "</td><td>" + escapeHtml(member.fivem_name || "—") + "</td><td>" +
+                    escapeHtml(member.discord_name || "—") + "</td></tr>";
+            }).join("") || '<tr><td colspan="5">لا توجد حسابات.</td></tr>';
+        }
+
+        async function createMember() {
+            const passwordInput = document.getElementById("new-password");
+            const body = {
+                username: document.getElementById("new-username").value.trim().toLowerCase(),
+                nickname: document.getElementById("new-nickname").value.trim(),
+                password: passwordInput.value,
+                rank: document.getElementById("new-rank").value,
+                fivem_name: document.getElementById("new-fivem").value.trim(),
+                discord_name: document.getElementById("new-discord").value.trim()
+            };
+            if (body.password.length < 8) {
+                setNotice("action-message", "كلمة المرور يجب ألا تقل عن 8 أحرف.", true);
+                return;
+            }
+            try {
+                const result = await client.functions.invoke("create-member", { body: body });
+                passwordInput.value = "";
+                body.password = "";
+                if (result.error) throw result.error;
+                document.getElementById("new-username").value = "";
+                document.getElementById("new-nickname").value = "";
+                document.getElementById("new-fivem").value = "";
+                document.getElementById("new-discord").value = "";
+                await loadMembers();
+                setNotice("action-message", "تم إنشاء الحساب. كلمة المرور لا تظهر مجدداً داخل الصفحة.", false);
+            } catch (error) {
+                passwordInput.value = "";
+                body.password = "";
+                showUnhandled(error);
+            }
+        }
+
+        async function resetPassword() {
+            const passwordInput = document.getElementById("reset-password");
+            const confirmInput = document.getElementById("confirm-password");
+            const password = passwordInput.value;
+            const reason = document.getElementById("reset-reason").value.trim();
+            if (!document.getElementById("target-member").value) {
+                setNotice("action-message", "اختر حساب العضو أولاً.", true);
+                return;
+            }
+            if (password.length < 8 || password.length > 128 || password !== confirmInput.value) {
+                setNotice("action-message", "تأكد من تطابق كلمتي المرور وأن تكون من 8 إلى 128 حرفاً.", true);
+                return;
+            }
+            if (reason.length < 3) {
+                setNotice("action-message", "اكتب سبب تغيير كلمة المرور (3 أحرف على الأقل).", true);
+                return;
+            }
+            try {
+                const result = await client.functions.invoke("reset-member-password", {
+                    body: { user_id: document.getElementById("target-member").value, password: password, reason: reason }
+                });
+                if (result.error) throw result.error;
+                setNotice("action-message", "تم تغيير كلمة المرور وتوثيق السبب في سجل التدقيق.", false);
+                document.getElementById("reset-reason").value = "";
+            } catch (error) {
+                showUnhandled(error);
+            } finally {
+                passwordInput.value = "";
+                confirmInput.value = "";
+            }
+        }
+
+        async function logout() {
+            if (discordAccessTimer) clearInterval(discordAccessTimer);
+            discordAccessTimer = null;
+            if (client) {
+                const result = await client.auth.signOut();
+                if (result.error) { showUnhandled(result.error); return; }
+            }
+            adminProfile = null;
+            document.getElementById("manager-screen").hidden = true;
+            document.getElementById("login-screen").hidden = false;
+            document.getElementById("login-password").value = "";
+        }
+
+        async function initialize() {
+            document.getElementById("setup-note").textContent = client
+                ? "سجّل الدخول بحساب زعيم أو نائب أو مشرف."
+                : "أكمل إعداد portal-config.js، ثم افتح الصفحة عبر HTTP أو HTTPS.";
+            if (!client) return;
+            const result = await client.auth.getSession();
+            if (result.error) throw result.error;
+            if (result.data.session) {
+                try { await loadAdmin(result.data.session.user); }
+                catch (error) {
+                    const signOutResult = await client.auth.signOut();
+                    if (signOutResult.error) console.error("Could not clear the unauthorized session", signOutResult.error);
+                    setNotice("login-message", "لا يمكن لهذا الحساب فتح إدارة الحسابات.", true);
+                }
+            }
+        }
+        window.addEventListener("unhandledrejection", function (event) { showUnhandled(event.reason); });
+        initialize().catch(showUnhandled);
+    </script>
+</body>
+</html>
